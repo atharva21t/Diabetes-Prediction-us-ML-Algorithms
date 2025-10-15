@@ -1,87 +1,142 @@
-## End-to-End Diabetes Prediction Application using Machine Learning (MINI Project)  
+# Diabetes Prediction (Flask App)
 
+A Flask web application that predicts diabetes status (Non Diabetic, Prediabetic, Diabetic) from clinical inputs using a trained Decision Tree model. The app validates inputs, scales features consistently with training, and presents clear results.
 
-### Table of Content
-  * [Overview](#overview)
-  * [Motivation](#motivation)
-  * [Demo](#demo)
-  * [Learning Objective](#Learning-Objective)
-  * [Technical Aspect](#technical-aspect)
-  * [Technologies Used](#technologies-used)
-  * [To Do](#to-do)
-  * [Installation](#installation)
-  * [Run](#run)
-  * [Bug / Feature Request](#bug---feature-request)
-  * [Team](#team)
-  * [License](#license)
-  * [Credits](#credits)
+## Features
+- Input form for clinical metrics: `AGE`, `Urea`, `Cr`, `Glucose`, `Chol`, `TG`, `HDL`, `LDL`, `VLDL`, `BMI`
+- Client- and server-side validation with clear messages
+- Preprocessing identical to training (zeros treated as missing; mean imputation for select columns)
+- Feature scaling via pre-fitted scaler (`scaler.pkl`)
+- Prediction via `diabetes_decision_tree_model.pkl`
+- Polished UI with handy preset autofill buttons for demo
 
+## Tech Stack
+- Python 3.9+
+- Flask
+- NumPy, Pandas, scikit-learn, joblib
 
-### Overview 
-In this project, the objective is to predict whether the person has Diabetes or not based on various features suach as 
-- Pregnancies
-- Insulin Level
-- Age
-- BMI.
-The data set that has used in this project has taken from the [kaggle](https://www.kaggle.com/) . "This dataset is originally from the National Institute of Diabetes and Digestive and Kidney Diseases. The objective of the dataset is to diagnostically predict whether or not a patient has diabetes, based on certain diagnostic measurements included in the dataset. Several constraints were placed on the selection of these instances from a larger database. In particular, all patients here are females at least 21 years old of Pima Indian heritage." and used a simple [random forest classifier](https://en.wikipedia.org/wiki/Random_forest).   
+## Project Structure
+```
+.
+├─ app.py                        # Flask server (routes, validation, inference)
+├─ diabetes_decision_tree_model.pkl
+├─ scaler.pkl
+├─ diabetes_new2.csv             # Dataset used to compute mean values
+├─ templates/
+│  ├─ index.html                 # Input form page
+│  ├─ result.html                # Result page
+│  ├─ landing.html               # Landing page
+│  └─ info.html                  # Info page (optional)
+└─ static/                       # Images, favicon
+```
 
+## Setup
+### 1) Clone the repository
+```bash
+git clone <your-repo-url>
+cd Diabetes_prediction_advanced
+```
 
-### Motivation
-The motivation was to experiment  with end to end machine learning project and get some idea about deployment platform like [Heroku](https://g.co/kgs/yvsR77) and offcourse this "
-Diabetes is an increasingly growing health issue due to our inactive lifestyle. If it is detected in time then through proper medical treatment, adverse effects can be prevented. To help in early detection, technology can be used very reliably and efficiently. Using machine learning we have built a predictive model that can predict whether the patient is diabetes positive or not.".
-This is also sort of fun to work on a project like this which could be beneficial for the society. 
+### 2) Create and activate a virtual environment
+```bash
+# Windows (PowerShell)
+python -m venv .venv
+. .venv\Scripts\Activate.ps1
 
-### Demo
-[Visit this link for live demo](https://mldiabete.herokuapp.com/)
+# macOS/Linux (bash)
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-### Learning Objective
-The following points were the objective of the project . If you are looking for all the following points in this repo then i have not covered all in this repo. I'm working on blog about this mini project and I'll update the link of blog about all the points in details later . (The main intention was to create an end-to-end ML project.)  
-- Data gathering 
-- Descriptive Analysis 
-- Data Visualizations 
-- Data Preprocessing 
-- Data Modelling 
-- Model Evaluation 
-- Model Deployment 
+### 3) Install dependencies
+```bash
+pip install -r requirements.txt
+```
 
-### Technical Aspect 
+If `requirements.txt` is missing, create one with at least:
+```txt
+flask
+joblib
+numpy
+pandas
+scikit-learn
+```
 
-- Training a machine learning model using scikit-learn. 
-- Building and hosting a Flask web app on Heroku. 
-- A user has to put details like Number of Pregnancies, Insulin Level, Age, BMI etc . 
-- Once it get all the fields information , the prediction is displayed on a new page . 
-### Technologies Used  
-![](https://forthebadge.com/images/badges/made-with-python.svg) 
+### 4) Ensure model artifacts exist
+Make sure the following files are present in the project root:
+- `diabetes_decision_tree_model.pkl`
+- `scaler.pkl`
+- `diabetes_new2.csv`
 
-[<img target="_blank" src="https://github.com/scikit-learn/scikit-learn/blob/master/doc/logos/scikit-learn-logo-small.png">](https://github.com/scikit-learn/)
-<img target="_blank" src="https://flask.palletsprojects.com/en/1.1.x/_images/flask-logo.png" width=170>
-<img target="_blank" src="https://github.com/ditikrushna/End-to-End-Diabetes-Prediction-Application-Using-Machine-Learning/blob/master/Resource/heroku.png" width=170>
-<img target="_blank" src="https://github.com/ditikrushna/End-to-End-Diabetes-Prediction-Application-Using-Machine-Learning/blob/master/Resource/numpy.png" width=170>
-<img target="_blank" src="https://github.com/ditikrushna/End-to-End-Diabetes-Prediction-Application-Using-Machine-Learning/blob/master/Resource/pandas.jpeg" width=170>
+If missing, retrain/export them using your notebooks (e.g., `train.ipynb`) or request them from the author.
 
-### Bug / Feature Request
-If you find a bug (the website couldn't handle the query and / or gave undesired results), kindly open an issue [here](https://github.com/ditikrushna/End-to-End-Diabetes-Prediction-Application-Using-Machine-Learning/issues) by including your search query and the expected result.
+## Run Locally
+```bash
+# From project root, with venv activated
+python app.py
+```
+The server starts at `http://127.0.0.1:5000/`.
+- Home: `/` (landing page)
+- Form: `/test`
+- Info: `/info` (if present)
 
-If you'd like to request a new function, feel free to do so by opening an issue [here](https://github.com/ditikrushna/End-to-End-Diabetes-Prediction-Application-Using-Machine-Learning/issues/new). Please include sample queries and their corresponding results.
+## How It Works
+- `app.py` loads the trained model and scaler using `joblib`
+- Computes column means from `diabetes_new2.csv` and applies training-like preprocessing (replace zeros with NaN, then mean-impute selected columns)
+- Validates incoming form values for numeric format and physiological ranges
+- Scales features using the pre-fitted scaler and predicts via the model
+- Maps numeric prediction to `Non Diabetic` / `Prediabetic` / `Diabetic` and renders `result.html`
 
+## Environment
+No special environment variables required for local development. The app runs with Flask `debug=True` by default.
 
-### Installation 
-- Clone this repository and unzip it.
-- After downloading, cd into the flask directory.
-- Begin a new virtual environment with Python 3 and activate it.
-- Install the required packages using pip install -r requirements.txt
-- Execute the command: python app.py
+## Deploy (Optional)
+You can deploy on Render, Railway, Azure App Service, or a VPS.
+1. Set `debug=False` in `app.py` for production.
+2. Optionally expose host/port from environment:
+   ```python
+   if __name__ == "__main__":
+       app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
+   ```
+3. Ensure model artifacts (`.pkl`) and `diabetes_new2.csv` are deployed with the app.
+4. Provide a proper `requirements.txt` and platform config (e.g., `Procfile` if required).
 
-### Team  
-[![Ditikrushna Giri](https://ditikrushna.me/images/diti.jpg)](https://ditikrushna.me/) |
--|
-[Ditikrushan Giri](https://ditikrushna.me/) |)
+## Push This Project to GitHub
+1. Initialize (or reuse) git in the project folder:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit: Diabetes prediction app"
+   ```
+2. Create an empty repo on GitHub (avoid auto-adding README/License to prevent conflicts).
+3. Add the remote and push:
+   ```bash
+   git remote add origin https://github.com/<your-username>/<your-repo>.git
+   git branch -M master
+   git push -u origin master
+   ```
 
+## How Others Can Access/Run This Project
+- Clone and run locally:
+  ```bash
+  git clone https://github.com/<your-username>/<your-repo>.git
+  cd <your-repo>
+  python -m venv .venv
+  . .venv\Scripts\Activate.ps1   # Windows
+  pip install -r requirements.txt
+  python app.py
+  ```
+  Then open `http://127.0.0.1:5000/` in a browser.
 
-### Credits 
-- Took inspiration from [Krish Naik](https://github.com/krishnaik06) Who is a youtuber he makes contents on Data science [his youtube channel link](https://www.youtube.com/channel/UCNU_lfiiWBdtULKOw6X0Dig) 
-- Icons by [Icons8](https://icons8.com/)
+- Or deploy to a hosting service and share the URL. Ensure `diabetes_decision_tree_model.pkl`, `scaler.pkl`, and `diabetes_new2.csv` are included in deployment assets.
 
-### Note:
-- Webapp can handle concurrency upto some extent but can be scaled.
+## Troubleshooting
+- Import errors: Install dependencies inside the active virtual environment.
+- Missing files: Confirm `.pkl` and CSV exist at the project root with exact names used in `app.py`.
+- Port in use: Change the port or stop the process using it.
 
+## License
+Add your preferred license (e.g., MIT) in a `LICENSE` file.
+
+## Acknowledgements
+- Built with Flask and scikit-learn.
