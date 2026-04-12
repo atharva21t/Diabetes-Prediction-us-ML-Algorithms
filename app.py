@@ -42,6 +42,9 @@ def predict():
     form_values = {}
     errors = {}
 
+# IMPORTANT for Vercel
+def handler(request):
+    return app(request)
     # Define valid ranges for each field
     ranges = {
         'AGE': {'min': 0, 'max': 150, 'unit': 'years'},
