@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request
+from flask import Flask, request, jsonify, render_template
+import os
 import joblib
 import numpy as np
 import pandas as pd
@@ -23,7 +24,7 @@ mean_values = df[numeric_cols].mean().to_dict()
 # Scaler is already loaded above
 
 # Create Flask app
-app = Flask(__name__)
+app = Flask(__name__, template_folder="templates", static_folder="static")
 
 @app.route('/')
 def home():
@@ -44,7 +45,7 @@ def predict():
 
 # IMPORTANT for Vercel
 def handler(request):
-    return app(request)
+    return app(request.environ, lambda *args: None)
     # Define valid ranges for each field
     ranges = {
         'AGE': {'min': 0, 'max': 150, 'unit': 'years'},
